@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rabbani Activities — Content Admin</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="toast" class="toast" hidden></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">RA</span>
+        <span>Content Admin</span>
+      </div>
+      <div class="topbar-right">
+        <span id="connStatus" class="conn-status"></span>
+        <button id="btnChangeKey" class="btn btn-ghost" hidden type="button">
+          Change project / key
+        </button>
+      </div>
+    </header>
+
+    <div class="warning-banner">
+      ⚠️ This page connects using your Supabase <strong>service_role</strong> key, which bypasses
+      every Row Level Security rule in the project. It is saved only in this browser's local
+      storage. <strong>Never</strong> deploy this page anywhere public, never commit your key to
+      git, and never share this browser profile. Treat it exactly like the Postman collection it
+      replaces — a local, trusted-operator-only tool.
+    </div>
+
+    <section id="setupScreen" class="setup-screen">
+      <div class="setup-card">
+        <h1>Connect to Supabase</h1>
+        <p class="muted">Project Settings → API in the Supabase dashboard has both values below.</p>
+        <form id="setupForm">
+          <label>
+            Project URL
+            <input id="cfgUrl" type="text" placeholder="https://xxxxxxxx.supabase.co" required />
+          </label>
+          <label>
+            <span class="row-between">
+              service_role key
+              <button type="button" id="toggleKeyVisibility" class="btn-link">show</button>
+            </span>
+            <input id="cfgKey" type="password" placeholder="service_role secret key" required />
+          </label>
+          <button type="submit" class="btn btn-primary">Connect</button>
+        </form>
+        <p class="hint">
+          Stored only in this browser's <code>localStorage</code> — never written to any file, never
+          sent anywhere except the Supabase project URL you enter above.
+        </p>
+      </div>
+    </section>
+
+    <div id="mainScreen" class="main-screen" hidden>
+      <nav class="sidenav" id="sidenav">
+        <button class="nav-btn active" data-section="events">Events</button>
+        <button class="nav-btn" data-section="kalam">Kalam</button>
+        <button class="nav-btn" data-section="shijra">Shijra Sharif</button>
+        <button class="nav-btn" data-section="books">Books</button>
+        <button class="nav-btn" data-section="announcements">Announcements</button>
+        <button class="nav-btn" data-section="notifications">Push Notification</button>
+      </nav>
+      <main id="content" class="content"></main>
+    </div>
+
+    <div id="modalRoot"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

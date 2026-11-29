@@ -1,0 +1,22 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": ["jest", "expo/types"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": false,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@assets/*": ["./assets/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  // supabase/functions/* runs on Deno (global `Deno`, `npm:`/`jsr:` specifiers,
+  // its own module resolution) — a different runtime from the RN app, so it's
+  // excluded from this project's typecheck rather than fought into one config.
+  "exclude": ["node_modules", "dist", "ios", "android", "supabase/functions"]
+}

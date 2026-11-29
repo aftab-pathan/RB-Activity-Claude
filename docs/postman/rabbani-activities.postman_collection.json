@@ -1,0 +1,1080 @@
+{
+  "info": {
+    "_postman_id": "a35f9f9e-9c1a-4a1a-8b0a-rabbani0coll1",
+    "name": "Rabbani Activities — Supabase",
+    "description": "CRUD for every content table via Supabase's auto-generated REST API (PostgREST), plus Storage upload/list.\n\nUses the `service_role` key for every write (set it in the environment — never commit it). Reads work with either key, but content tables are also public-readable with the anon key by design (RLS: public SELECT, no anon INSERT/UPDATE/DELETE).\n\nSee docs/CONTENT_ADMIN.md in the repo for the same flows explained in prose, including how to attach an uploaded PDF to a row.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const key = pm.environment.get('service_role_key');",
+          "if (key && key.indexOf('PASTE_FROM') !== 0) {",
+          "  pm.request.headers.upsert({ key: 'apikey', value: key });",
+          "  pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + key });",
+          "}",
+          "if (['POST', 'PATCH', 'PUT'].includes(pm.request.method)) {",
+          "  pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+          "  pm.request.headers.upsert({ key: 'Prefer', value: 'return=representation' });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "event_id",
+      "value": "evt-halqa-surat"
+    },
+    {
+      "key": "kalam_id",
+      "value": "klm-ya-nabi"
+    },
+    {
+      "key": "kalam_rendition_id",
+      "value": "1"
+    },
+    {
+      "key": "shijra_document_id",
+      "value": "shijra-en"
+    },
+    {
+      "key": "book_id",
+      "value": "bk-fazail"
+    },
+    {
+      "key": "announcement_id",
+      "value": "ann-halqa-schedule"
+    },
+    {
+      "key": "contact_message_id",
+      "value": "1"
+    },
+    {
+      "key": "device_token",
+      "value": "ExponentPushToken[example]"
+    }
+  ],
+  "item": [
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events",
+              "host": ["{{base_url}}"],
+              "path": ["events"]
+            },
+            "description": "Set \"highlighted\": true to render the event card with the gold hero — styling only, no label is added in the app.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt-new\",\n  \"title\": \"New Program\",\n  \"category\": \"program\",\n  \"speaker_details\": \"Maulana Abdul Qadir — Muqarrir\",\n  \"venue_name\": \"Masjid-e-Rabbani\",\n  \"venue_city\": \"Surat\",\n  \"starts_at\": \"2026-12-01T18:00:00+05:30\",\n  \"ends_at\": \"2026-12-01T20:00:00+05:30\",\n  \"description\": \"Description here.\",\n  \"youtube_link\": \"https://www.youtube.com/@rabbaniactivities\",\n  \"highlighted\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events?select=*&order=starts_at.asc",
+              "host": ["{{base_url}}"],
+              "path": ["events"],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                },
+                {
+                  "key": "order",
+                  "value": "starts_at.asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events?id=eq.{{event_id}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["events"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{event_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events?id=eq.{{event_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["events"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{event_id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"highlighted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/events?id=eq.{{event_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["events"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{event_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Kalam",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam",
+              "host": ["{{base_url}}"],
+              "path": ["kalam"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"klm-new\",\n  \"title\": \"New Kalam\",\n  \"author\": \"Author Name\",\n  \"order\": 7,\n  \"tags\": [\n    \"naat\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all (with renditions)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam?select=*,renditions:kalam_renditions(*)&order=order",
+              "host": ["{{base_url}}"],
+              "path": ["kalam"],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*,renditions:kalam_renditions(*)"
+                },
+                {
+                  "key": "order",
+                  "value": "order"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam?id=eq.{{kalam_id}}&select=*,renditions:kalam_renditions(*)",
+              "host": ["{{base_url}}"],
+              "path": ["kalam"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{kalam_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*,renditions:kalam_renditions(*)"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam?id=eq.{{kalam_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["kalam"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{kalam_id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam?id=eq.{{kalam_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["kalam"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{kalam_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Kalam Renditions",
+      "item": [
+        {
+          "name": "Create (text)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam_renditions",
+              "host": ["{{base_url}}"],
+              "path": ["kalam_renditions"]
+            },
+            "description": "language is one of: en, ur, ur-Latn, gu, hi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kalam_id\": \"{{kalam_id}}\",\n  \"language\": \"gu\",\n  \"lyrics\": \"Line one\\nLine two\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create (PDF)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam_renditions",
+              "host": ["{{base_url}}"],
+              "path": ["kalam_renditions"]
+            },
+            "description": "Leave lyrics out entirely for a PDF-only rendition — the app then shows the PDF with no Text/PDF toggle. Upload the PDF first (see the Storage folder) to get this URL.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kalam_id\": \"{{kalam_id}}\",\n  \"language\": \"ur\",\n  \"pdf_url\": \"https://lqsuibluhtgpzgkuxges.supabase.co/storage/v1/object/public/kalam/example.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List for one kalam",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam_renditions?kalam_id=eq.{{kalam_id}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["kalam_renditions"],
+              "query": [
+                {
+                  "key": "kalam_id",
+                  "value": "eq.{{kalam_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam_renditions?id=eq.{{kalam_rendition_id}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["kalam_renditions"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{kalam_rendition_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam_renditions?id=eq.{{kalam_rendition_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["kalam_renditions"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{kalam_rendition_id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pdf_url\": \"https://.../updated.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kalam_renditions?id=eq.{{kalam_rendition_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["kalam_renditions"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{kalam_rendition_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Shijra Documents",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/shijra_documents",
+              "host": ["{{base_url}}"],
+              "path": ["shijra_documents"]
+            },
+            "description": "Not used by the app today — Shijra always renders from the bundled placeholder PDFs by design (see README). This table is here for when a real hosted edition replaces a bundled one.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"shijra-new\",\n  \"language\": \"hi\",\n  \"title\": \"Hindi Shijra Sharif\",\n  \"description\": \"Hindi Shijra Sharif · 6 pages\",\n  \"page_count\": 6,\n  \"pdf_url\": \"https://lqsuibluhtgpzgkuxges.supabase.co/storage/v1/object/public/shijra/hi.pdf\",\n  \"revision\": \"2026-09-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/shijra_documents?select=*",
+              "host": ["{{base_url}}"],
+              "path": ["shijra_documents"],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/shijra_documents?id=eq.{{shijra_document_id}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["shijra_documents"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{shijra_document_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/shijra_documents?id=eq.{{shijra_document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["shijra_documents"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{shijra_document_id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revision\": \"2026-09-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/shijra_documents?id=eq.{{shijra_document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["shijra_documents"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{shijra_document_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": ["{{base_url}}"],
+              "path": ["books"]
+            },
+            "description": "category is one of: Tasawwuf, Malfuzat, History, Kalam, Other.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"bk-new\",\n  \"title\": \"New Book\",\n  \"author\": \"Author Name\",\n  \"category\": \"Other\",\n  \"language\": \"Urdu\",\n  \"spine_label\": \"New\",\n  \"download_url\": \"https://drive.google.com/drive/folders/rabbani-library\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books?select=*",
+              "host": ["{{base_url}}"],
+              "path": ["books"],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books?id=eq.{{book_id}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["books"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{book_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update (attach a PDF, adds \"View\" in the app)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books?id=eq.{{book_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["books"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{book_id}}"
+                }
+              ]
+            },
+            "description": "Setting pdf_url is what makes the \"View\" button appear on this book in the app, alongside the always-present Download. Upload the file first (see the Storage folder).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pdf_url\": \"https://lqsuibluhtgpzgkuxges.supabase.co/storage/v1/object/public/books/example.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books?id=eq.{{book_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["books"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{book_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Announcements",
+      "item": [
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/announcements",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"]
+            },
+            "description": "kind is one of: important, event, notice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"ann-new\",\n  \"kind\": \"notice\",\n  \"title\": \"New Announcement\",\n  \"summary\": \"One-line teaser.\",\n  \"body\": \"Full announcement text.\\n\\nSecond paragraph.\",\n  \"published_at\": \"2026-08-20T10:00:00+05:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/announcements?select=*&order=published_at.desc",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                },
+                {
+                  "key": "order",
+                  "value": "published_at.desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/announcements?id=eq.{{announcement_id}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{announcement_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/announcements?id=eq.{{announcement_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{announcement_id}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"important\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/announcements?id=eq.{{announcement_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{announcement_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Contact Messages (read-only here)",
+      "item": [
+        {
+          "name": "List all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/contact_messages?select=*&order=id.desc",
+              "host": ["{{base_url}}"],
+              "path": ["contact_messages"],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                },
+                {
+                  "key": "order",
+                  "value": "id.desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/contact_messages?id=eq.{{contact_message_id}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["contact_messages"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{contact_message_id}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/contact_messages?id=eq.{{contact_message_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["contact_messages"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "eq.{{contact_message_id}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "The app itself only ever inserts here (Contact Us) — there is deliberately no anon read policy, so listing/deleting requires the service_role key, same as everything else in this collection."
+    },
+    {
+      "name": "Devices (read-only here)",
+      "item": [
+        {
+          "name": "List all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/devices?select=*",
+              "host": ["{{base_url}}"],
+              "path": ["devices"],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get by token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/devices?token=eq.{{device_token}}&select=*",
+              "host": ["{{base_url}}"],
+              "path": ["devices"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "eq.{{device_token}}"
+                },
+                {
+                  "key": "select",
+                  "value": "*"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/devices?token=eq.{{device_token}}",
+              "host": ["{{base_url}}"],
+              "path": ["devices"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "eq.{{device_token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "The app upserts its own push token here when notifications are enabled — there is no anon read policy."
+    },
+    {
+      "name": "Storage (Kalam / Book / Shijra PDFs)",
+      "item": [
+        {
+          "name": "Upload a PDF to the kalam bucket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/pdf",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{storage_url}}/object/kalam/example.pdf",
+              "host": ["{{storage_url}}"],
+              "path": ["object", "kalam", "example.pdf"]
+            },
+            "body": {
+              "mode": "file",
+              "file": {}
+            },
+            "description": "Change the filename in the URL, then in the Body tab pick \"file\" and choose the PDF from disk. On success, the public URL is {{storage_url}}/object/public/kalam/example.pdf — paste that into a Kalam Rendition's pdf_url."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload a PDF to the books bucket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/pdf",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{storage_url}}/object/books/example.pdf",
+              "host": ["{{storage_url}}"],
+              "path": ["object", "books", "example.pdf"]
+            },
+            "body": {
+              "mode": "file",
+              "file": {}
+            },
+            "description": "Same as above. Public URL: {{storage_url}}/object/public/books/example.pdf — paste into a Book's pdf_url."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload an image to the media bucket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "image/jpeg",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{storage_url}}/object/media/example.jpg",
+              "host": ["{{storage_url}}"],
+              "path": ["object", "media", "example.jpg"]
+            },
+            "body": {
+              "mode": "file",
+              "file": {}
+            },
+            "description": "For event cover images and announcement images. Public URL: {{storage_url}}/object/public/media/example.jpg — paste into an Event's cover_image_url or an Announcement's image_url."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload a PDF to the shijra bucket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/pdf",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{storage_url}}/object/shijra/example.pdf",
+              "host": ["{{storage_url}}"],
+              "path": ["object", "shijra", "example.pdf"]
+            },
+            "body": {
+              "mode": "file",
+              "file": {}
+            },
+            "description": "Same as above. Not consumed by the app yet — see the note on the Shijra Documents folder."
+          },
+          "response": []
+        },
+        {
+          "name": "List files in a bucket",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{storage_url}}/object/list/kalam",
+              "host": ["{{storage_url}}"],
+              "path": ["object", "list", "kalam"]
+            },
+            "description": "Change \"kalam\" in the URL to \"books\", \"shijra\" or \"media\" to list that bucket instead.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prefix\": \"\",\n  \"limit\": 100,\n  \"offset\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a file",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{storage_url}}/object/kalam/example.pdf",
+              "host": ["{{storage_url}}"],
+              "path": ["object", "kalam", "example.pdf"]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Buckets are public-read, service_role-write only (see docs/CONTENT_ADMIN.md). Uploading here does not attach the file to a row — do that with the relevant entity's Update request above."
+    }
+  ]
+}
